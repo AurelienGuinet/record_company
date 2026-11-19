@@ -1,0 +1,26 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: record_company_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-record_company}
+      MYSQL_USER: ${DB_USER:-record_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-record_password}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      # Les données de la base sont conservées même si le conteneur est recréé
+      - db_data:/var/lib/mysql
+      # Ces scripts (01-schema.sql puis 02-data.sql) ne sont exécutés
+      # automatiquement QUE lors du tout premier démarrage (volume vide)
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
