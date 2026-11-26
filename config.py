@@ -17,3 +17,5 @@ DB_CONFIG = {
     "password": os.getenv("DB_PASSWORD", "record_password"),
     "database": os.getenv("DB_NAME", "record_company"),
 }
+
+JWT_CLE = os.getenv("JWT_SECRET")
